@@ -79,7 +79,7 @@
           </li>
           <!--<li class="nav-item">-->
           <!--<a :class="this.$route.path == '/team' ? 'nav-link active': 'nav-link'"-->
-          <!--href="http://www.pauliceia.dpi.inpe.br/" target="_blank">{{ $t('nav.team') }}</a>-->
+          <!--href="https://pauliceia.unifesp.br/" target="_blank">{{ $t('nav.team') }}</a>-->
           <!--</li>-->
         </ul>
 
