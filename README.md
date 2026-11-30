@@ -48,10 +48,10 @@ $ npm i
 | Variable                | Description                                         | Default Value (Example)                                  |
 | :---------------------- | :-------------------------------------------------- | :------------------------------------------------------- |
 | `NODE_ENV`              | Execution environment                               | `"production"`                                           |
-| `urlVGI`                | Collaborative data REST API (VGI) endpoint          | `"http://www.pauliceia.dpi.inpe.br/api/vgi"`             |
-| `urlGeocoding`          | Historical geocoding service endpoint               | `"http://www.pauliceia.dpi.inpe.br/api/geocoding"`       |
-| `urlGeoserverPauliceia` | Primary GeoServer workspace (official & VGI layers) | `"http://www.pauliceia.dpi.inpe.br/geoserver/pauliceia"` |
-| `urlGeoserveOther`      | Secondary GeoServer workspace                       | `"http://www.pauliceia.dpi.inpe.br/geoserver/other"`     |
+| `urlVGI`                | Collaborative data REST API (VGI) endpoint          | `"https://pauliceia.unifesp.br/api/vgi"`                 |
+| `urlGeocoding`          | Historical geocoding service endpoint               | `"https://pauliceia.unifesp.br/api/geocoding"`           |
+| `urlGeoserverPauliceia` | Primary GeoServer workspace (official & VGI layers) | `"https://pauliceia.unifesp.br/geoserver/pauliceia"`     |
+| `urlGeoserveOther`      | Secondary GeoServer workspace                       | `"https://pauliceia.unifesp.br/geoserver/other"`         |
 | `keyCripto`             | Auxiliary key used for client-side routines         | `"keytest"`                                              |
 
 ---
