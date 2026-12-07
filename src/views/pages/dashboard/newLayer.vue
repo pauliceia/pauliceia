@@ -604,15 +604,16 @@ export default {
   },
   mounted() {
     this.shapeCorrect = false;
-
-    // get the information of all users, except the current one
     Api()
-      .get("/api/user")
+      .get("/api/collaborators/")
       .then((response) => {
-        response.data.features.forEach((u) => {
-          if (u.properties.user_id !== this.user.user_id)
-            this.users.push(u.properties);
-        });
+        this.users = response.data.features
+          .map((u) => u.properties)
+          .filter((u) => u.user_id !== this.user.user_id);
+      })
+      .catch((error) => {
+        console.error("Error fetching collaborators:", error);
+        this.users = [];
       });
 
     // get all the available keywords

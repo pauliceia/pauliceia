@@ -145,18 +145,10 @@ export default {
           password = password.getHash("HEX");
 
           let user = { ...this.user, password };
-          const response = await User.register({
+          await User.register({
             properties: user,
             type: "User",
           });
-
-          let idUser = response.data.user_id;
-          const infoUser = await User.getUser("user_id=" + idUser);
-
-          this.$store.dispatch(
-            "auth/setUser",
-            infoUser.data.features[0].properties,
-          );
 
           this.loading.close();
           let query = "/login";
@@ -167,7 +159,7 @@ export default {
           this._msgBox(
             "SUCESSO",
             "<strong>" +
-              infoUser.data.features[0].properties.name +
+              user.name +
               "</strong>, " +
               this.$t("register.msg.success"),
             "success",
