@@ -28,7 +28,7 @@ export default {
   },
 
   getAuthors() {
-    return ApiVGI().get(`/api/user/`);
+    return ApiVGI().get(`/api/layer_authors/`);
   },
 
   getAuthorsLayers(query) {
