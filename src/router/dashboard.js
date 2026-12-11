@@ -52,7 +52,7 @@ const dashRoutes = [
     path: "/dashboard/denunciations",
     name: "Denunciations",
     component: DashDenunciation,
-    meta: { auth: true },
+    meta: { auth: true, admin: true },
   },
 ];
 
