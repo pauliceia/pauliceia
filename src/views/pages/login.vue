@@ -107,15 +107,15 @@ export default {
         );
 
         const response = await User.login(credentials);
-        let token = response.headers.authorization;
+        const token = response.headers.authorization;
 
-        if (response.status == 200) {
-          this.$store.dispatch("auth/setToken", token);
+        if (response.status === 200) {
+          const userResponse = await User.getUserByToken(token);
 
-          const response = await User.getUser(`email=${this.email}`);
-          this.$store.dispatch(
+          await this.$store.dispatch("auth/setToken", token);
+          await this.$store.dispatch(
             "auth/setUser",
-            response.data.features[0].properties,
+            userResponse.data.properties,
           );
 
           this.loading.close();
@@ -134,7 +134,7 @@ export default {
             message:
               this.$t("login.msg.success") +
               " <strong>" +
-              response.data.features[0].properties.name +
+              userResponse.data.properties.name +
               "</strong>!",
             type: "success",
           });
@@ -142,8 +142,9 @@ export default {
       } catch (error) {
         let msg = "";
 
-        if (error.response.status == 404) msg = this.$t("login.msg.err404");
-        else if (error.response.status == 409)
+        if (error.response && error.response.status == 404)
+          msg = this.$t("login.msg.err404");
+        else if (error.response && error.response.status == 409)
           msg = this.$t("login.msg.err409");
 
         this._msgBox("ERROR", msg, "error");

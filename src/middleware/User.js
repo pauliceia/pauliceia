@@ -11,10 +11,6 @@ export default {
     });
   },
 
-  getUser(query) {
-    return Api().get("/api/user/?" + query);
-  },
-
   register(user) {
     return Api().post("/api/user/create", user);
   },

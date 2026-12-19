@@ -224,60 +224,53 @@ export default {
 
       Api()
         .get("/api/notification/?notification_id=" + vm.notification_id)
-        .then(function (notification) {
-          Api()
-            .get(
-              "/api/user/?user_id=" +
-                notification.data.features[0].properties.user_id_creator,
-            )
-            .then(function (user) {
-              vm.notification = {
-                description:
-                  notification.data.features[0].properties.description,
-                name: user.data.features[0].properties.name,
-                created_at: notification.data.features[0].properties.created_at,
-                type: "myLayer",
-                notification_id:
-                  notification.data.features[0].properties.notification_id,
-                user_id_creator:
-                  notification.data.features[0].properties.user_id_creator,
-                is_denunciation:
-                  notification.data.features[0].properties.is_denunciation,
-                keyword_id: notification.data.features[0].properties.keyword_id,
-                layer_id: notification.data.features[0].properties.layer_id,
-                notification_id_parent:
-                  notification.data.features[0].properties
-                    .notification_id_parent,
-              };
-              vm.orderNotification(50);
-            });
+        .then(function (response) {
+          if (!response.data.features.length) return;
+
+          const p = response.data.features[0].properties;
+
+          vm.notification = {
+            description: p.description,
+            name: p.author_name || "Autor não informado",
+            created_at: p.created_at,
+            type: "myLayer",
+            notification_id: p.notification_id,
+            user_id_creator: p.user_id_creator,
+            is_denunciation: p.is_denunciation,
+            keyword_id: p.keyword_id,
+            layer_id: p.layer_id,
+            notification_id_parent: p.notification_id_parent,
+          };
+
+          vm.orderNotification(50);
+        })
+        .catch(function (error) {
+          console.error("Error fetching notification:", error);
         });
 
       Api()
         .get("/api/notification/?notification_id_parent=" + vm.notification_id)
-        .then(function (notifications) {
-          notifications.data.features.forEach((notification) => {
-            Api()
-              .get(
-                "/api/user/?user_id=" + notification.properties.user_id_creator,
-              )
-              .then(function (user) {
-                vm.notifG.push({
-                  description: notification.properties.description,
-                  name: user.data.features[0].properties.name,
-                  date: notification.properties.created_at,
-                  type: "myLayer",
-                  notification_id: notification.properties.notification_id,
-                  user_id_creator: notification.properties.user_id_creator,
-                  is_denunciation: notification.properties.is_denunciation,
-                  keyword_id: notification.properties.keyword_id,
-                  layer_id: notification.properties.layer_id,
-                  notification_id_parent:
-                    notification.properties.notification_id_parent,
-                });
-                vm.orderNotification(50);
-              });
+        .then(function (response) {
+          response.data.features.forEach((notification) => {
+            const p = notification.properties;
+
+            vm.notifG.push({
+              description: p.description,
+              name: p.author_name || "Autor não informado",
+              date: p.created_at,
+              type: "myLayer",
+              notification_id: p.notification_id,
+              user_id_creator: p.user_id_creator,
+              is_denunciation: p.is_denunciation,
+              keyword_id: p.keyword_id,
+              layer_id: p.layer_id,
+              notification_id_parent: p.notification_id_parent,
+            });
           });
+          vm.orderNotification(50);
+        })
+        .catch(function (error) {
+          console.error("Error fetching notification replies:", error);
         });
     },
   },

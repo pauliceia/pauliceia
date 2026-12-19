@@ -503,118 +503,68 @@ export default {
       const vm = this;
       this.notifP = [];
       this.notifF = [];
+      const buildNotification = (notification, type, layerName = null) => {
+        const p = notification.properties;
+
+        return {
+          description: p.description,
+          name: p.author_name || "Autor não informado",
+          photo: p.author_picture || ImgPerson,
+          date: p.created_at,
+          type: type,
+          notification_id: p.notification_id,
+          user_id_creator: p.user_id_creator,
+          is_denunciation: p.is_denunciation,
+          keyword_id: p.keyword_id,
+          layer_id: p.layer_id,
+          notification_id_parent: p.notification_id_parent,
+          layer_name: layerName,
+        };
+      };
+
       try {
-        let notifications = await Api().get(
+        const notifications = await Api().get(
           "/api/notification/?layer_id=NULL&keyword_id=NULL&notification_id_parent=NULL",
         );
-        let notifG = await notifications.data.features.map(
-          async (notification) => {
-            let userInfo = await Api().get(
-              "/api/user/?user_id=" + notification.properties.user_id_creator,
-            );
-            return {
-              description: notification.properties.description,
-              name: userInfo.data.features[0].properties.name,
-              photo:
-                userInfo.data.features[0].properties.picture === ""
-                  ? ImgPerson
-                  : userInfo.data.features[0].properties.picture,
-              date: notification.properties.created_at,
-              type: "general",
-              notification_id: notification.properties.notification_id,
-              user_id_creator: notification.properties.user_id_creator,
-              is_denunciation: notification.properties.is_denunciation,
-              keyword_id: notification.properties.keyword_id,
-              layer_id: notification.properties.layer_id,
-              notification_id_parent:
-                notification.properties.notification_id_parent,
-            };
-          },
-        );
 
-        Promise.all(notifG).then((notifUpdated) => {
-          vm.notifG = notifUpdated.reverse().sort(function (a, b) {
-            //return b.notification_id - a.notification_id
-            return new Date(b.date) - new Date(a.date);
-          });
-        });
+        this.notifG = notifications.data.features
+          .map((notification) => buildNotification(notification, "general"))
+          .reverse()
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
       } catch (error) {
-        //console.log(error)
+        console.error("Error fetching general notifications:", error);
       }
 
       Api()
         .get("/api/notification/?user_id_creator=" + vm.user.user_id)
-        .then(function (userNotifications) {
+        .then((userNotifications) => {
           userNotifications.data.features.forEach((userNotification) => {
             Api()
               .get(
                 "/api/notification/?notification_id_parent=" +
                   userNotification.properties.notification_id,
               )
-              .then(function (notifications) {
+              .then((notifications) => {
                 notifications.data.features.forEach((notification) => {
-                  Api()
-                    .get(
-                      "/api/user/?user_id=" +
-                        notification.properties.user_id_creator,
-                    )
-                    .then(function (user) {
-                      if (notification.properties.layer_id === null) {
-                        vm.notifP.push({
-                          description: notification.properties.description,
-                          name: user.data.features[0].properties.name,
-                          photo:
-                            user.data.features[0].properties.picture === ""
-                              ? ImgPerson
-                              : user.data.features[0].properties.picture,
-                          date: notification.properties.created_at,
-                          type: "message",
-                          notification_id:
-                            notification.properties.notification_id,
-                          user_id_creator:
-                            notification.properties.user_id_creator,
-                          is_denunciation:
-                            notification.properties.is_denunciation,
-                          keyword_id: notification.properties.keyword_id,
-                          layer_id: notification.properties.layer_id,
-                          notification_id_parent:
-                            notification.properties.notification_id_parent,
-                          layer_name: null,
-                        });
+                  const p = notification.properties;
+
+                  if (p.layer_id === null) {
+                    vm.notifP.push(buildNotification(notification, "message"));
+                    vm.orderNotification(50);
+                  } else {
+                    Api()
+                      .get("/api/layer/?layer_id=" + p.layer_id)
+                      .then((layer) => {
+                        vm.notifP.push(
+                          buildNotification(
+                            notification,
+                            "message",
+                            layer.data.features[0].properties.name,
+                          ),
+                        );
                         vm.orderNotification(50);
-                      } else {
-                        Api()
-                          .get(
-                            "/api/layer/?layer_id=" +
-                              notification.properties.layer_id,
-                          )
-                          .then(function (layer) {
-                            vm.notifP.push({
-                              description: notification.properties.description,
-                              name: user.data.features[0].properties.name,
-                              photo:
-                                user.data.features[0].properties.picture === ""
-                                  ? ImgPerson
-                                  : user.data.features[0].properties.picture,
-                              date: notification.properties.created_at,
-                              type: "message",
-                              notification_id:
-                                notification.properties.notification_id,
-                              user_id_creator:
-                                notification.properties.user_id_creator,
-                              is_denunciation:
-                                notification.properties.is_denunciation,
-                              keyword_id: notification.properties.keyword_id,
-                              layer_id: notification.properties.layer_id,
-                              notification_id_parent:
-                                notification.properties.notification_id_parent,
-                              layer_name:
-                                layer.data.features[0].properties.name,
-                            });
-                            vm.orderNotification(50);
-                          });
-                      }
-                    });
+                      });
+                  }
                 });
               });
           });
@@ -622,49 +572,28 @@ export default {
 
       Api()
         .get("/api/user_layer/?user_id=" + vm.user.user_id)
-        .then(function (userLayers) {
+        .then((userLayers) => {
           userLayers.data.features.forEach((userLayer) => {
             Api()
               .get(
                 "/api/notification/?layer_id=" + userLayer.properties.layer_id,
               )
-              .then(function (notifications) {
+              .then((notifications) => {
                 notifications.data.features.forEach((notification) => {
                   Api()
                     .get(
-                      "/api/user/?user_id=" +
-                        notification.properties.user_id_creator,
+                      "/api/layer/?layer_id=" +
+                        notification.properties.layer_id,
                     )
-                    .then(function (user) {
-                      Api()
-                        .get(
-                          "/api/layer/?layer_id=" +
-                            notification.properties.layer_id,
-                        )
-                        .then(function (layer) {
-                          vm.notifP.push({
-                            description: notification.properties.description,
-                            name: user.data.features[0].properties.name,
-                            photo:
-                              user.data.features[0].properties.picture === ""
-                                ? ImgPerson
-                                : user.data.features[0].properties.picture,
-                            date: notification.properties.created_at,
-                            type: "myLayer",
-                            notification_id:
-                              notification.properties.notification_id,
-                            user_id_creator:
-                              notification.properties.user_id_creator,
-                            is_denunciation:
-                              notification.properties.is_denunciation,
-                            keyword_id: notification.properties.keyword_id,
-                            layer_id: notification.properties.layer_id,
-                            notification_id_parent:
-                              notification.properties.notification_id_parent,
-                            layer_name: layer.data.features[0].properties.name,
-                          });
-                          vm.orderNotification(50);
-                        });
+                    .then((layer) => {
+                      vm.notifP.push(
+                        buildNotification(
+                          notification,
+                          "myLayer",
+                          layer.data.features[0].properties.name,
+                        ),
+                      );
+                      vm.orderNotification(50);
                     });
                 });
               });
@@ -673,49 +602,28 @@ export default {
 
       Api()
         .get("/api/layer_follower/?user_id=" + vm.user.user_id)
-        .then(function (userLayers) {
+        .then((userLayers) => {
           userLayers.data.features.forEach((userLayer) => {
             Api()
               .get(
                 "/api/notification/?layer_id=" + userLayer.properties.layer_id,
               )
-              .then(function (notifications) {
+              .then((notifications) => {
                 notifications.data.features.forEach((notification) => {
                   Api()
                     .get(
-                      "/api/user/?user_id=" +
-                        notification.properties.user_id_creator,
+                      "/api/layer/?layer_id=" +
+                        notification.properties.layer_id,
                     )
-                    .then(function (user) {
-                      Api()
-                        .get(
-                          "/api/layer/?layer_id=" +
-                            notification.properties.layer_id,
-                        )
-                        .then(function (layer) {
-                          vm.notifF.push({
-                            description: notification.properties.description,
-                            name: user.data.features[0].properties.name,
-                            photo:
-                              user.data.features[0].properties.picture === ""
-                                ? ImgPerson
-                                : user.data.features[0].properties.picture,
-                            date: notification.properties.created_at,
-                            type: "general",
-                            notification_id:
-                              notification.properties.notification_id,
-                            user_id_creator:
-                              notification.properties.user_id_creator,
-                            is_denunciation:
-                              notification.properties.is_denunciation,
-                            keyword_id: notification.properties.keyword_id,
-                            layer_id: notification.properties.layer_id,
-                            notification_id_parent:
-                              notification.properties.notification_id_parent,
-                            layer_name: layer.data.features[0].properties.name,
-                          });
-                          vm.orderNotification(50);
-                        });
+                    .then((layer) => {
+                      vm.notifF.push(
+                        buildNotification(
+                          notification,
+                          "general",
+                          layer.data.features[0].properties.name,
+                        ),
+                      );
+                      vm.orderNotification(50);
                     });
                 });
               });

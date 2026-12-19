@@ -165,16 +165,18 @@ export default {
     updateKeyword() {
       const vm = this;
 
-      Api()
-        .get("/api/user/")
-        .then(function (users) {
-          users.data.features.forEach((user) => {
-            vm.nameUsers = {
-              ...vm.nameUsers,
-              [user.properties.user_id]: user.properties.name,
-            };
+      if (vm.user.is_the_admin) {
+        Api()
+          .get("/api/user/")
+          .then(function (users) {
+            users.data.features.forEach((user) => {
+              vm.nameUsers = {
+                ...vm.nameUsers,
+                [user.properties.user_id]: user.properties.name,
+              };
+            });
           });
-        });
+      }
 
       vm.keywords = [];
       Api()

@@ -690,11 +690,17 @@ export default {
       this.$router.push({ path: "/dashboard/home" });
     } else {
       // if array is empty, then I'm going to search them
+      let collaboratorsReady = Promise.resolve();
+
       if (Array.isArray(this.users) && this.users.length === 0) {
-        Api()
-          .get("/api/user")
+        collaboratorsReady = Api()
+          .get("/api/collaborators/")
           .then((response) => {
             this.users = response.data.features.map((e) => e.properties);
+          })
+          .catch((error) => {
+            console.error("Error fetching collaborators:", error);
+            this.users = [];
           });
       }
 
@@ -750,14 +756,15 @@ export default {
             .get("/api/user_layer/?layer_id=" + id)
             .then((response) => {
               response.data.features.forEach((u) => {
-                Api()
-                  .get("/api/user/?user_id=" + u.properties.user_id)
-                  .then((response) => {
-                    let properties = response.data.features[0].properties;
+                collaboratorsReady.then(() => {
+                  const properties = this.users.find(
+                    (user) => user.user_id === u.properties.user_id,
+                  );
 
-                    if (properties.user_id !== this.user.user_id)
-                      this.chosenUsers.push(properties);
-                  });
+                  if (properties && properties.user_id !== this.user.user_id) {
+                    this.chosenUsers.push(properties);
+                  }
+                });
                 if (u.properties.user_id !== this.user.user_id)
                   this.usersAux.push(u.properties);
               });
